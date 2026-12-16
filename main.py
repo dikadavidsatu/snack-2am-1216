@@ -25,8 +25,13 @@ Exactly 3 ingredients: 1 pack spicy instant ramen with its seasoning, 1 egg, 1 s
 Eat straight from the pot: hot, salty, creamy and slurpy, done in 4 minutes, one pot to rinse."""
 
 
+REQUIRED_AMOUNTS = ("1 pack", "1 egg", "1 slice", "1/4 cup")
+REQUIRED_TIMINGS = ("2 minutes", "1 minute", "30 seconds", "4 minutes")
+REQUIRED_STEPS = ("1. ", "2. ", "3. ")
+
+
 def validate(text):
-    """Check the gate caps and the exactly-three-ingredients rule."""
+    """Check caps, exactly 3 ingredients, amounts, timings and steps."""
     if not isinstance(text, str):
         return False
     if not 1 <= len(text) <= MAX_CHARS:
@@ -47,6 +52,18 @@ def validate(text):
             return False
     if "exactly 3 ingredients" not in lowered:
         return False
+    # A usable 2 AM recipe must state its amounts, not just name foods.
+    for amount in REQUIRED_AMOUNTS:
+        if amount not in lowered:
+            return False
+    # Timings prove the speed claim and stop steps drifting into vagueness.
+    for timing in REQUIRED_TIMINGS:
+        if timing not in lowered:
+            return False
+    # Three numbered steps keep the method scannable half-asleep.
+    for step in REQUIRED_STEPS:
+        if step not in text:
+            return False
     return True
 
 
